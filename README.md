@@ -41,7 +41,7 @@ src/app/
 
 ### Prerequisites
 
-- Node.js (v18 or higher)
+- Node.js `^22.22.3 || ^24.15.0 || >=26.0.0` (required by Angular 22; see `engines` in `package.json` / `.nvmrc`)
 - npm
 
 ### Installation
@@ -74,3 +74,33 @@ ng build
 ```
 
 Build outputs will be generated in the `dist/advice-slip-app/browser` directory.
+
+---
+
+## 🧪 Running Tests
+
+Unit tests run with Angular's Vitest-based test builder:
+
+```bash
+# one-shot run (CI-friendly)
+CI=true ng test --watch=false
+
+# watch mode during development
+ng test
+```
+
+The suite covers the app shell, `FavoritesService` (toggle/notes/corrupt-storage recovery), favorite search filtering, and clipboard feedback behavior.
+
+---
+
+## ⚠️ Known Limitations
+
+- **External API dependency:** advice slips are fetched live from [api.adviceslip.com](https://api.adviceslip.com). The generator needs an internet connection and is subject to that service's availability and rate limits; failures surface as an inline error message.
+- **Client-side storage only:** favorites and notes live in your browser's `localStorage`. Clearing site data — or switching browser/device — removes them. Corrupted payloads are preserved under a `whimsical_favorite_advices_v1_corrupt` key and the app falls back to an empty list.
+- **Clipboard permissions:** "Copy Text" requires clipboard write permission (secure context). When denied, the card shows a "select text to copy" hint instead of a false success.
+
+---
+
+## 📜 License
+
+This project is open source under the [MIT License](LICENSE) — © 2026 Muhammad Maulana Yusuf.

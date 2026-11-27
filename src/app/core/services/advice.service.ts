@@ -40,25 +40,4 @@ export class AdviceService {
       })
     );
   }
-
-  fetchAdviceById(id: number): Observable<AdviceResponse | null> {
-    this.isLoading.set(true);
-    this.errorMessage.set(null);
-
-    return this.http.get<AdviceResponse>(`${this.apiUrl}/${id}`).pipe(
-      tap((response) => {
-        if (response && response.slip) {
-          this.currentAdvice.set(response.slip);
-        }
-      }),
-      catchError((error) => {
-        console.error(`Failed to fetch advice ID ${id}:`, error);
-        this.errorMessage.set(`Could not retrieve advice #${id}.`);
-        return of(null);
-      }),
-      finalize(() => {
-        this.isLoading.set(false);
-      })
-    );
-  }
 }

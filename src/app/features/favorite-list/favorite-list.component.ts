@@ -32,6 +32,7 @@ import { ButtonComponent } from '../../shared/ui/atoms/button/button.component';
       <div class="mb-6 flex flex-col sm:flex-row gap-3">
         <input
           type="text"
+          aria-label="Search saved advice"
           placeholder="Search saved advice..."
           [value]="searchQuery()"
           (input)="onSearchInput($event)"
@@ -59,7 +60,7 @@ import { ButtonComponent } from '../../shared/ui/atoms/button/button.component';
                 </span>
                 <button
                   (click)="remove(item.id)"
-                  class="text-xs text-rose-500 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 p-1.5 rounded-full transition-colors"
+                  class="text-xs text-rose-500 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 p-2 min-w-6 min-h-6 rounded-full transition-colors"
                   aria-label="Remove favorite"
                 >
                   ✕

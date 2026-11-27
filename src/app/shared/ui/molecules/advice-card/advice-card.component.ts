@@ -11,7 +11,7 @@ import { SpinnerComponent } from '../../atoms/spinner/spinner.component';
   template: `
     <div class="perspective-1000 w-full max-w-lg mx-auto h-80 my-4">
       <div 
-        class="relative w-full h-full transition-transform duration-700 transform-style-3d cursor-default"
+        class="relative w-full h-full transition-transform duration-700 motion-reduce:transition-none transform-style-3d cursor-default"
         [class.rotate-y-180]="isFlipped()"
       >
         <!-- FRONT SIDE -->
@@ -68,9 +68,9 @@ import { SpinnerComponent } from '../../atoms/spinner/spinner.component';
           class="absolute inset-0 w-full h-full backface-hidden rotate-y-180 rounded-3xl p-6 bg-gradient-to-br from-teal-100 via-sky-100 to-purple-100 border-4 border-teal-200 shadow-xl flex flex-col justify-between text-indigo-950"
         >
           <div class="flex justify-between items-center w-full">
-            <h4 class="font-extrabold text-sm uppercase tracking-wider text-teal-800">
+            <h3 class="font-extrabold text-sm uppercase tracking-wider text-teal-800">
               Personal Reflection
-            </h4>
+            </h3>
             <button 
               (click)="toggleFlip()" 
               class="text-xs font-bold text-teal-700 bg-teal-200/60 hover:bg-teal-200 px-3 py-1 rounded-full transition-colors"
@@ -80,9 +80,10 @@ import { SpinnerComponent } from '../../atoms/spinner/spinner.component';
           </div>
 
           <div class="flex-1 my-3 flex flex-col justify-center gap-2">
-            <label class="text-xs font-bold text-teal-900">Card Note / Thoughts:</label>
+            <label for="card-note" class="text-xs font-bold text-teal-900">Card Note / Thoughts:</label>
             <textarea
               #noteInput
+              id="card-note"
               rows="3"
               [value]="existingNote()"
               placeholder="Write a personal note about this advice..."
@@ -96,7 +97,7 @@ import { SpinnerComponent } from '../../atoms/spinner/spinner.component';
               size="sm"
               (clicked)="copyToClipboard()"
             >
-              📋 {{ copied() ? 'Copied!' : 'Copy Text' }}
+              📋 {{ copied() ? 'Copied!' : copyFailed() ? 'Copy failed — select text to copy' : 'Copy Text' }}
             </app-button>
 
             <app-button 
@@ -143,6 +144,7 @@ export class AdviceCardComponent {
 
   protected isFlipped = signal<boolean>(false);
   protected copied = signal<boolean>(false);
+  protected copyFailed = signal<boolean>(false);
 
   protected toggleFlip(): void {
     this.isFlipped.update((val) => !val);
@@ -158,10 +160,19 @@ export class AdviceCardComponent {
   }
 
   protected copyToClipboard(): void {
-    if (this.advice()?.advice) {
-      navigator.clipboard.writeText(this.advice()!.advice);
-      this.copied.set(true);
-      setTimeout(() => this.copied.set(false), 2000);
-    }
+    const text = this.advice()?.advice;
+    if (!text) return;
+    navigator.clipboard
+      .writeText(text)
+      .then(() => {
+        this.copied.set(true);
+        setTimeout(() => this.copied.set(false), 2000);
+      })
+      .catch(() => {
+        // Clipboard denied or unavailable (permissions, insecure context):
+        // never show a false "Copied!" — tell the user to select the text.
+        this.copyFailed.set(true);
+        setTimeout(() => this.copyFailed.set(false), 4000);
+      });
   }
 }

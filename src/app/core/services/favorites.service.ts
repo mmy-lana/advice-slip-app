@@ -54,12 +54,44 @@ export class FavoritesService {
   }
 
   private loadFromStorage(): FavoriteAdvice[] {
+    const data = localStorage.getItem(this.STORAGE_KEY);
+    if (!data) return [];
     try {
-      const data = localStorage.getItem(this.STORAGE_KEY);
-      return data ? JSON.parse(data) : [];
+      const parsed: unknown = JSON.parse(data);
+      if (!this.isValidFavoriteList(parsed)) {
+        // Parseable but wrong-shape payload: preserve the raw value for
+        // recovery, then fall back to an empty list.
+        this.preserveCorruptSnapshot(data);
+        return [];
+      }
+      return parsed;
     } catch (e) {
+      // Unparseable payload: preserve the raw value, fall back to empty.
+      this.preserveCorruptSnapshot(data);
       console.error('Error loading favorites from localStorage', e);
       return [];
+    }
+  }
+
+  private isValidFavoriteList(value: unknown): value is FavoriteAdvice[] {
+    return (
+      Array.isArray(value) &&
+      value.every(
+        (item: unknown) =>
+          typeof item === 'object' &&
+          item !== null &&
+          typeof (item as { id?: unknown }).id === 'number' &&
+          typeof (item as { advice?: unknown }).advice === 'string' &&
+          typeof (item as { favoritedAt?: unknown }).favoritedAt === 'string'
+      )
+    );
+  }
+
+  private preserveCorruptSnapshot(raw: string): void {
+    try {
+      localStorage.setItem(`${this.STORAGE_KEY}_corrupt`, raw);
+    } catch {
+      // Best-effort backup; storage may be disabled or full.
     }
   }
 

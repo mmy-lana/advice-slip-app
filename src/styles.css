@@ -16,3 +16,18 @@
     transform: rotateY(180deg);
   }
 }
+
+/* Honor prefers-reduced-motion (A11Y-005): collapse animations and
+   transitions app-wide (flip becomes instant; bounce/spin/pulse stop).
+   Transforms are preserved deliberately — the 3D flip uses rotateY as
+   functional state (front/back face), not decorative motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
